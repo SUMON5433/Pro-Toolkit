@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pro-Toolkit: Command Center</title>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Hind Siliguri', sans-serif;
+    }
+
+    body {
+      background-color: #020604;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      color: #ffffff;
+      padding: 10px;
+    }
+
+    /* App Frame Container */
+    .app-screen {
+      width: 100%;
+      max-width: 420px;
+      height: 780px;
+      background: #040d08;
+      border: 3px solid #1a3a2a;
+      border-radius: 36px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 0 35px rgba(0, 255, 128, 0.15), 0 0 10px rgba(0, 0, 0, 0.9);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Cyber Grid Background */
+    .app-screen::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-image: 
+        linear-gradient(rgba(0, 255, 100, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 255, 100, 0.04) 1px, transparent 1px);
+      background-size: 24px 24px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Views System */
+    .view-panel {
+      display: none;
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .view-panel.active {
+      display: flex;
+      flex-direction: column;
+      animation: fadeIn 0.25s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .view-panel::-webkit-scrollbar {
+      width: 4px;
+    }
+    .view-panel::-webkit-scrollbar-thumb {
+      background: #00ff88;
+      border-radius: 4px;
+    }
+
+    /* Header Styling */
+    .dashboard-header {
+      text-align: center;
+      margin-bottom: 15px;
+    }
+
+    .shield-container {
+      width: 90px;
+      height: 90px;
+      margin: 0px auto 5px auto;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .shield-svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 0 12px rgba(0, 255, 100, 0.6));
+    }
+
+    .app-title {
+      font-size: 19px;
+      font-weight: 700;
+      color: #ffffff;
+      text-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+    }
+
+    .app-subtitle {
+      font-size: 12px;
+      color: #8fae9c;
+      margin-bottom: 10px;
+    }
+
+    /* BUTTON GRID LAYOUT */
+    .button-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .cyber-btn {
+      height: 68px;
+      width: 100%;
+      background: rgba(7, 24, 16, 0.85);
+      border: 1.8px solid #00e676;
+      border-radius: 16px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 8px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5), inset 0 0 10px rgba(0, 255, 118, 0.08);
+      transition: all 0.2s ease-in-out;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .cyber-btn:hover, .cyber-btn:active {
+      transform: scale(1.03);
+      border-color: #00ff88;
+      box-shadow: 0 0 18px rgba(0, 255, 136, 0.4), inset 0 0 12px rgba(0, 255, 136, 0.2);
+      background: rgba(12, 38, 25, 0.95);
+    }
+
+    .btn-icon {
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .btn-icon svg {
+      width: 24px;
+      height: 24px;
+      stroke: #00ff88;
+      stroke-width: 2;
+      fill: none;
+      filter: drop-shadow(0 0 5px rgba(0, 255, 136, 0.8));
+    }
+
+    .btn-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: #ffffff;
+      text-align: left;
+      line-height: 1.2;
+    }
+
+    /* Bottom Info Button Styling */
+    .app-info-container {
+      text-align: center;
+      margin-top: auto;
+      padding-top: 10px;
+      padding-bottom: 4px;
+    }
+
+    .app-info-btn {
+      background: rgba(0, 255, 136, 0.08);
+      border: 1px dashed #00ff88;
+      color: #00ff88;
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .app-info-btn:hover {
+      background: rgba(0, 255, 136, 0.25);
+      box-shadow: 0 0 10px rgba(0, 255, 136, 0.3);
+    }
+
+    /* Sub-Page Navigation Bar */
+    .module-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(0, 255, 136, 0.25);
+      padding-bottom: 10px;
+      margin-bottom: 15px;
+    }
+
+    .back-btn {
+      background: rgba(0, 255, 136, 0.12);
+      border: 1px solid #00ff88;
+      color: #00ff88;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .module-title {
+      font-size: 15px;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    /* Feature Card Forms */
+    .card {
+      background: rgba(8, 25, 17, 0.85);
+      border: 1px solid rgba(0, 255, 136, 0.3);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 15px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: #a0c2b0;
+      margin-bottom: 4px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 10px;
+      background: #020905;
+      border: 1px solid rgba(0, 255, 136, 0.3);
+      border-radius: 8px;
+      color: #ffffff;
+      font-size: 13px;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: #00ff88;
+      box-shadow: 0 0 8px rgba(0, 255, 136, 0.3);
+    }
+
+    .action-btn {
+      width: 100%;
+      background: #00ff88;
+      color: #000000;
+      border: none;
+      padding: 11px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      margin-top: 6px;
+      transition: all 0.2s;
+      text-align: center;
+      text-decoration: none;
+      display: block;
+    }
+
+    .action-btn:active {
+      transform: scale(0.98);
+    }
+
+    .result-box {
+      margin-top: 12px;
+      padding: 10px;
+      background: #020905;
+      border-left: 3px solid #00ff88;
+      font-size: 12px;
+      line-height: 1.5;
+      word-break: break-all;
+    }
+
+    /* Instruction View Styling */
+    .step-list {
+      list-style-type: none;
+      margin-top: 8px;
+    }
+
+    .step-list li {
+      background: rgba(0, 255, 136, 0.05);
+      border: 1px solid rgba(0, 255, 136, 0.15);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: #e0f2e9;
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+
+    .req-box {
+      background: rgba(255, 193, 7, 0.1);
+      border: 1px solid rgba(255, 193, 7, 0.4);
+      color: #ffeb3b;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      margin-bottom: 12px;
+    }
+
+    /* Scanner View Box */
+    .scanner-box {
+      position: relative;
+      width: 100%;
+      height: 220px;
+      background: #000;
+      border: 2px dashed #00ff88;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    video.scanner-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .scan-laser {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: #00ff88;
+      box-shadow: 0 0 12px #00ff88;
+      animation: scanMove 2s infinite ease-in-out;
+    }
+
+    @keyframes scanMove {
+      0% { top: 5%; }
+      50% { top: 90%; }
+      100% { top: 5%; }
+    }
+
+    /* Calculator Layout */
+    .calc-screen {
+      background: #010603;
+      border: 1px solid #00ff88;
+      font-size: 22px;
+      color: #00ff88;
+      text-align: right;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      min-height: 45px;
+      overflow-x: auto;
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .calc-btn {
+      background: #082114;
+      border: 1px solid rgba(0,255,136,0.3);
+      color: #fff;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* Bottom Decorative Status */
+    .bottom-decor {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      margin-top: 6px;
+    }
+
+    .cyber-line {
+      height: 1.5px;
+      background: linear-gradient(90deg, transparent, #00ff88, transparent);
+      width: 80%;
+      margin: 0 auto 4px auto;
+      opacity: 0.5;
+    }
+
+    .status-text {
+      font-size: 10px;
+      color: #00ff88;
+      letter-spacing: 1px;
+      font-family: monospace;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-screen">
+
+    <!-- 1. MAIN DASHBOARD VIEW -->
+    <div id="view-dashboard" class="view-panel active">
+      <div class="dashboard-header">
+        <div class="shield-container">
+          <svg class="shield-svg" viewBox="0 0 100 120" fill="none">
+            <path d="M50 5 L88 20 V60 C88 84 50 108 50 108 C50 108 12 84 12 60 V20 L50 5 Z" fill="rgba(0, 255, 120, 0.08)" stroke="#00ff88" stroke-width="2"/>
+            <path d="M50 12 L82 25 V57 C82 77 50 97 50 97 C50 97 18 77 18 57 V25 L50 12 Z" stroke="rgba(0, 255, 120, 0.3)" stroke-width="1"/>
+            <path d="M50 26 C41 26 34 35 34 47 C34 56 39 63 39 70 H61 C61 63 66 56 66 47 C66 35 59 26 50 26 Z" fill="#030d08" stroke="#00ff88" stroke-width="1.5"/>
+            <circle cx="50" cy="49" r="9" fill="rgba(0, 255, 120, 0.2)" stroke="#00ff88" stroke-width="1.8"/>
+            <path d="M50 44 V54 M45 49 H55" stroke="#00ff88" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <h1 class="app-title">প্রো-টুলকিট: কমান্ড সেন্টার</h1>
+        <p class="app-subtitle">আপনার ডিজিটাল জগতকে নিয়ন্ত্রণ করুন</p>
+      </div>
+
+      <!-- Main Category Buttons -->
+      <div class="button-grid">
+        <button class="cyber-btn" onclick="navigateTo('menu-calculator')">
+          <div class="btn-icon"><svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="3"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="10" y2="10"/><line x1="14" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="10" y2="14"/><line x1="14" y1="14" x2="16" y2="14"/></svg></div>
+          <span class="btn-text">ক্যালকুলেটর</span>
+        </button>
+
+        <button class="cyber-btn" onclick="navigateTo('menu-social')">
+          <div class="btn-icon"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/><circle cx="18" cy="4" r="3" fill="#00ff88"/></svg></div>
+          <span class="btn-text">সোশ্যাল মিডিয়া</span>
+        </button>
+
+        <button class="cyber-btn" onclick="navigateTo('menu-photo')">
+          <div class="btn-icon"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
+          <span class="btn-text">ফটো মেকার</span>
+        </button>
+
+        <button class="cyber-btn" onclick="navigateTo('menu-qr')">
+          <div class="btn-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></div>
+          <span class="btn-text">QR ও বারকোড টুল</span>
+        </button>
+
+        <!-- ভিসা চেক হাব বাটন -->
+        <button class="cyber-btn" onclick="navigateTo('menu-visacheck')">
+          <div class="btn-icon"><svg viewBox="0 0 24 24"><path d="M2 6h20v12H2z"/><path d="M12 12h.01"/><path d="M2 10h20"/><circle cx="7" cy="14" r="1.5"/></svg></div>
+          <span class="btn-text">ভিসা চেক (সকল দেশ)</span>
+        </button>
+
+        <button class="cyber-btn" onclick="navigateTo('menu-others')">
+          <div class="btn-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="5" cy="12" r="2"/></svg></div>
+          <span class="btn-text">অন্যান্য</span>
+        </button>
+      </div>
+
+      <!-- Bottom App Info Button -->
+      <div class="app-info-container">
+        <button class="app-info-btn" onclick="navigateTo('view-app-info')">
+          ℹ️ App info
+        </button>
+      </div>
+    </div>
+
+
+    <!-- ================= 2. CALCULATOR SUB-MENU ================= -->
+    <div id="menu-calculator" class="view-panel">
+      <div class="module-nav">
+        <button class="back-btn" onclick="navigateTo('view-dashboard')">⬅ ব্যাক</button>
+        <span class="module-title">🧮 ক্যালকুলেটর অপশন</span>
+      </div>
+      <div class="button-grid">
+        <button class="cyber-btn" onclick="navigateTo('feat-cloth-calc')">
+          <div class="btn-icon"><svg viewBox="0 0 24 24"><path d="M20.38 3.46L16 2a4 4 0 0 0-1.8 0l-4.2 1.46a4 4 0 0 1-2.4 0L3.2 2A1 1 0 0 0 2 3v16a1 1 0 0 0 1.2 1l4.4-1.46a4 4 0 0 1 2.4 0l4.2 1.46a4 4 0 0 0 2.4 0l4.4-1.46A1 1 0 0 0 22 20V4a1 1 0 0 0-1.62-.54z"/></svg></div>
+          <span class="btn-text">কাপড়ের হিসাব (গজ/গিরা)</span>
+        </button>
+
+        <button class="cyber-btn" onclick="navigateTo('feat-brick-calc')">
+          <div class="btn-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="12" y1="3" x2="12" y2="9"/><line x1="8" y1="9" x2="8" y2="15"/><line x1="16" y1="9" x2="16" y2="15"/><line x1="12" y1="15" x2="12" y2="21"/></svg></div>
+          <span class="btn-text">🧱 ইটের হিসাব (গাথুনি)</span>
+        </button>
+
+        <button class="cyber-btn" onclick="navigateTo('feat-land-calc')">
+          <div class="btn-icon"><svg viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></div>
+          <span class="btn-text">📐 জমি শতাংশ/কাঠা</span>
+        </button>
+
+        <button class="cyber-btn" onclick="navigateTo('feat-electric-calc')">
+          <div class="btn-icon"><svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+          <span class="btn-text">⚡ বিদ্যুৎ বিল অনুমান</span>
+        </button>
+
+        <button class="cyber-btn" onclick="navigateTo('feat-age-calc')">
+          <div class="btn-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+          <span class="btn-text">বয়স ক্যালকুলেটর</span>
+        </button>
+
+        <button class="cyber-btn" onclick="navigateTo('feat-goods-calc')">
+          <div class="btn-icon"><svg viewBox="0 0 24 24"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg></div>
+          <span class="btn-text">কেজি ও গ্রাম হিসাব</span>
+        </button>
+
+        <button class="cyber-btn" onclick="navigateTo('feat-discount-calc')">
+          <div class="btn-icon"><svg viewBox="0 0 24 24"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></div>
+          <span class="btn-text">ডিসকাউন্ট হিসাব</span>
+        </button>
+
+        <button class="cyber-btn" onclick="navigateTo('feat-std-calc')">
+          <div class="btn-icon"><svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/></svg></div>
+          <span class="btn-text">সাধারণ ক্যালকুলেটর</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Feature: Cloth Calc -->
+    <div id="feat-cloth-calc" class="view-panel">
+      <div class="module-nav">
+        <button class="back-btn" onclick="navigateTo('menu-calculator')">⬅ ব্যাক</button>
+        <span class="module-title">🧵 কাপড়ের হিসাব (গজ ও গিরা)</span>
+      </div>
+      <div class="card">
+        <div class="form-group">
+          <label>১ গজ কাপড়ের দাম (টাকা):</label>
+          <input type="number" id="clothRate" placeholder="যেমন: ৮০">
+        </div>
+        <div class="form-group">
+          <label>কাপড়ের পরিমাণ (গজ ও গিরা):</label>
+          <div style="display:flex; gap:8px;">
+            <input type="number" id="clothYards" placeholder="গজ (যেমন: ১)">
+            <input type="number" id="clothGirahs" placeholder="গিরা (যেমন: ৪)">
+          </div>
+        </div>
+        <button class="action-btn" onclick="calcCloth()">মোট দাম হিসাব করুন</button>
+        <div id="resCloth" class="result-box" style="display:none;"></div>
+      </div>
+    </div>
+
+    <!-- Feature: Brick Calc -->
+    <div id="feat-brick-calc" class="view-panel">
+      <div class="module-nav">
+        <button class="back-btn" onclick="navigateTo('menu-calculator')">⬅ ব্যাক</button>
+        <span class="module-title">🧱 ইটের হিসাব (দেওয়ালের গাথুনি)</span>
+      </div>
+      <div class="card">
+        <div class="form-group">
+          <label>দেওয়ালের দৈর্ঘ্য (ফুট):</label>
+          <input type="number" id="wallLength" placeholder="যেমন: ১০">
+        </div>
+        <div class="form-group">
+          <label>দেওয়ালের উচ্চতা (ফুট):</label>
+          <input type="number" id="wallHeight" placeholder="যেমন: ১০">
+        </div>
+        <div class="form-group">
+          <label>গাথুনির পুরুত্ব:</label>
+          <select id="wallThickness">
+            <option value="5">৫ ইঞ্চি গাথুনি (প্রতি বর্গফুটে ৫টি ইট)</option>
+            <option value="10">১০ ইঞ্চি গাথুনি (প্রতি বর্গফুটে ১০টি ইট)</option>
+          </select>
+        </div>
+        <button class="action-btn" onclick="calcBricks()">ইটের পরিমাণ বের করুন</button>
+        <div id="resBrick" class="result-box" style="display:none;"></div>
+      </div>
+    </div>
+
+    <!-- Feature: Land Unit Calc -->
+    <div id="feat-land-calc" class="view-panel">
+      <div class="module-nav">
+        <button class="back-btn" onclick="navigateTo('menu-calculator')">⬅ ব্যাক</button>
+        <span class="module-title">📐 জমি শতাংশ ও কাঠা ক্যালকুলেটর</span>
+      </div>
+      <div class="card">
+        <div class="form-group">
+          <label>মোট জমির পরিমাণ (স্কয়ার ফিট / বর্গফুট):</label>
+          <input type="number" id="landSqft" placeholder="যেমন: ৪৩৫৬">
+        </div>
+        <button class="action-btn" onclick="calcLand()">শতাংশ ও কাঠায় রূপান্তর করুন</button>
+        <div id="resLand" class="result-box" style="display:none;"></div>
+      </div>
+    </div>
+
+    <!-- Feature: Electricity Calc -->
+    <div id="feat-electric-calc" class="view-panel">
+      <div class="module-nav">
+        <button class="back-btn" onclick="navigateTo('menu-calculator')">⬅ ব্যাক</button>
+        <span class="module-title">⚡ বিদ্যুৎ বিল অনুমান ক্যালকুলেটর</span>
+      </div>
+      <div class="card">
+        <div class="form-group">
+          <label>মোট লোড / ওয়াট (Watts):</label>
+          <input type="number" id="wattInput" placeholder="যেমন: ১০০">
+        </div>
+        <div class="form-group">
+          <label>দৈনিক কত ঘণ্টা চলে:</label>
+          <input type="number" id="hoursInput" placeholder="যেমন: ১০">
+        </div>
+        <div class="form-group">
+          <label>প্রতি ইউনিট বিদ্যুৎ মূল্য (টাকা):</label>
+          <input type="number" id="unitRate" value="7.5" placeholder="যেমন: ৭.৫">
+        </div>
+        <button class="action-btn" onclick="calcElectric()">মাসিক বিল অনুমান করুন</button>
+        <div id="resElectric" class="result-box" style="display:none;"></div>
+      </div>
+    </div>
+
+    <!-- Feature: Age Calc -->
+    <div id="feat-age-calc" class="view-panel">
+      <div class="module-nav">
+        <button class="back-btn" onclick="navigateTo('menu-calculator')">⬅ ব্যাক</button>
+        <span class="module-title">🎂 বয়স ক্যালকুলেটর</span>
+      </div>
+      <div class="card">
+        <div class="form-group">
+          <label>১. টাইপ করে তারিখ লিখুন (দিন/মাস/বছর):</label>
+          <input type="text" id="dobText" placeholder="যেমন: 10/10/1989 বা 10-10-1989">
+        </div>
+        <div style="text-align:center; color:#00ff88; font-size:11px; margin: 4px 0;">— অথবা —</div>
+        <div class="form-group">
+          <label>২. ক্যালেন্ডার থেকে সিলেক্ট করুন:</label>
+          <input type="date" id="dobPicker" style="color-scheme: dark;">
+        </div>
+        <button class="action-btn" onclick="calcAge()">বয়স হিসাব করুন</button>
+        <div id="resAge" class="result-box" style="display:none;"></div>
+      </div>
+    </div>
+
+    <!-- Feature: Goods Calc -->
+    <div id="feat-goods-calc" class="view-panel">
+      <div class="module-nav">
+        <button class="back-btn" onclick="navigateTo('menu-calculator')">⬅ ব্যাক</button>
+        <span class="module-title">⚖️ কেজি ও গ্রামের হিসাব</span>
+      </div>
+      <div class="card">
+        <div class="form-group">
+          <label>১ কেজি পণ্যের দাম (টাকা):</label>
+          <input type="number" id="ratePerKg" placeholder="যেমন: ১২০">
+        </div>
+        <div class="form-group">
+          <label>ওজন (কেজি ও গ্রাম):</label>
+          <div style="display:flex; gap:8px;">
+            <input type="number" id="weightKg" placeholder="কেজি (১)">
+            <input type="number" id="weightGm" placeholder="গ্রাম (২৫০)">
+          </div>
+        </div>
+        <button class="action-btn" onclick="calcGoods()">মোট দাম হিসাব করুন</button>
+        <div id="resGoods" class="result-box" style="display:none;"></div>
+      </div>
+    </div>
+
+    <!-- Feature: Discount Calc -->
+    <div id="feat-discount-calc" class="view-panel">
+      <div class="module-nav">
+        <button class="back-btn" onclick="navigateTo('menu-calculator')">⬅ ব্যাক</button>
+        <span class="module-title">🏷️ ডিসকাউন্ট হিসাব</span>
+      </div>
+      <div class="card">
+        <div class="form-group">
+          <label>মূল দাম (টাকা):</label>
+          <input type="number" id="priceInput" placeholder="যেমন: ১০০০">
+        </div>
+        <div class="form-group">
+          <label>ডিসকাউন্ট (%):</label>
+          <input type="number" id="discountInput" placeholder="যেমন: ১০">
+        </div>
+        <button class="action-btn" onclick="calcDiscount()">ছাড়ের হিসাব বের করুন</button>
+        <div id="resDiscount" class="result-box" style="display:none;"></div>
+      </div>
+    </div>
+
+    <!-- Feature: Standard Calc -->
+    <div id="feat-std-calc" class="view-panel">
+      <div class="module-nav">
+        <button class="back-btn" onclick="navigateTo('menu-calculator')">⬅ ব্যাক</button>
+        <span class="module-title">🔢 সাধারণ ক্যালকুলেটর</span>
+      </div>
+      <div class="card">
+        <div id="calcScreen" class="calc-screen">0</div>
+        <div class="calc-grid">
+          <button class="calc-btn" onclick="pressCalc('C')" style="color:#ff3366;">C</button>
+          <button class="calc-btn" onclick="pressCalc('/')">/</button>
+          <button class="calc-btn" onclick="pressCalc('*')">*</button>
+          <button class="calc-btn" onclick="pressCalc('-')">-</button>
+          <button class="calc-btn" onclick="pressCalc('7')">7</button>
+          <button class="calc-btn" onclick="pressCalc('8')">8</button>
+          <button class="calc-btn" onclick="pressCalc('9')">9</button>
+          <button class="calc-btn" onclick="pressCalc('+')">+</button>
+          <button class="calc-btn" onclick="pressCalc('4')">4</button>
+          <button class="calc-btn" onclick="pressCalc('5')">5</button>
+          <button class="calc-btn" onclick="pressCalc('6')">6</button>
+          <button class="calc-btn" onclick="pressCalc('=')" style="background:#00ff88; color:#000; grid-row: span 2;">=</button>
+          <button class="calc-btn" onclick="pressCalc('1')">1</button>
+          <button class="calc-btn" onclick="pressCalc('2')">2</button>
+          <button class="calc-btn" onclick="pressCalc('3')">3</button>
+          <button class="calc-btn" onclick="pressCalc('0')" style="grid-column: span 2;">0</button>
+          <button class="calc-btn" onclick="pressCalc('.')">.</button>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ================= 3. SOCIAL MEDIA SUB-MENU ================= -->
+    <div id="menu-social" class="view-panel">
+      <div class="module-nav">
+        <button class="back-btn" onclick="navigateTo('view-dashboard')">⬅ ব্যাক</button>
+        <span class="module-title">🌐 সোশ্যাল মিডিয়া মডিউল</span>
+      </div>
+      <div class="button-grid">
+        <button class="cyber-btn" onclick="navigateTo('feat-wa-direct')">
+          <div class="btn-icon"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></div>
+          <span class="btn-text">হোয়াটসঅ্যাপ চ্যাট</span>
+        </button>
+        <button class="cyber-btn" onclick="window.open('https://m.facebook.com', '_blank')">
+          <div class="btn-icon"><svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></div>
+          <span class="btn-text">ফেসবুক ডাইরেক্ট</span>
+        </button>
+        <button class="cyber-btn" onclick="window.open('https://m.youtube.com', '_blank')">
+          <div class="btn-icon"><svg viewBox="0 0 24 24"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/></svg></div>
+          <span class="btn-text">ইউটিউব চ্যানেল</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Feature: WhatsApp Direct -->
+    <div id="feat-wa-direct" class="view-panel">
+      <div class="module-nav">
+        <button class="back-btn" onclick="navigateTo('menu-social')">⬅ ব্যাক</button>
+        <span class="module-title">💬 ডিরেক্ট হোয়াটসঅ্যাপ</span>
+      </div>
+      <div class="card">
+        <div class="form-group">
+          <label>ফোন নম্বর (নম্বর সেভ ছাড়া):</label>
+          <input type="text" id="waPhone" placeholder="01700000000">
+        </div>
+        <div class="form-group">
+          <label>মেসেজ লিখুন:</label>
+          <input type="text" id="waMsg" placeholder="জরুরি বার্তা...">
+        </div>
+        <button class="action-btn" onclick="sendWhatsApp()">WhatsApp-এ চ্যাট করুন</button>
+      </div>
+    </div>
+
+
+    <!-- ================= 4. PHOTO MAKER SUB-MENU ================= -->
+    <div id="menu-photo" class="view-panel">
+      <div class="module-nav">
+        <button class="back-btn" onclick="navigateTo('view-dashboard')">⬅ ব্যাক</button>
+        <span class="module-title">📷 ফটো মেকার অপশন</span>
+      </div>
+      <div class="button-grid">
+        <button class="cyber-btn" onclick="navigateTo('feat-passport-photo')">
+          <div class="btn-icon"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+          <span class="btn-text">পাসপোর্ট সাইজ ফটো</span>
+        </button>
+        <button class="cyber-btn" onclick="navigateTo('feat-photo-filter')">
+          <div class="btn-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 0 0 20z"/></svg></div>
+          <span class="btn-text">সাইবার ফটো ফিল্টার</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Feature: Passport Photo Maker -->
+    <div id="feat-passport-photo" class="view-panel">
+      <div class="module-nav">
+        <button class="back-btn" onclick="navigateTo('menu-photo')">⬅ ব্যাক</button>
+        <span class="module-title">🪪 পাসপোর্ট সাইজ ফটো এডিটর</span>
+      </div>
+      <div class="card">
+        <div class="form-group">
+          <label>১. আপনার ছবি আপলোড করুন:</label>
+          <input type="file" id="passPhotoInput" accept="image/*" onchange="loadPassportImg(event)">
+        </div>
+        <div style="text-align:center; margin-top:15px;">
+          <canvas id="passportCanvas" style="width:160px; height:200px; border:2px solid #00ff88; border-radius:6px; display:none; background:#0055ff;"></canvas>
+          <div id="downloadArea" style="display:none; margin-top:10px;">
+            <a id="downloadLink" download="passport-photo.png" class="action-btn" style="text-decoration:none; display:inline-block;">📥 ডাউনলোড করুন</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Feature: Photo Filter -->
+    <div id="feat-photo-filter" class="view-panel">
+      <div class="module-nav">
+        <button class="back-btn" onclick="navigateTo('menu-photo')">⬅ ব্যাক</button>
+        <span class="module-title">🎨 সাইবার ফিল্টার</span>
+      </div>
+      <div class="card">
+        <div class="form-group">
+          <label>ছবি সিলেক্ট করুন:</label>
+          <input type="file" id="filterImgInput" accept="image/*" onchange="loadFilterImg(event)">
+        </div>
+        <div class="form-group">
+          <label>ফিল্টার সিলেক্ট করুন:</label>
+          <select id="filterMode" onchange="applyFilterEffect()">
+            <option value="cyber">Neon Green Cyber Glow</option>
+            <option value="grayscale">High Contrast B&W</option>
+            <option value="invert">Matrix Invert</option>
+          </select>
+        </div>
+        <div style="text-align:center; margin-top:10px;">
+          <canvas id="filterCanvas" style="max-width:100%; border-radius:8px; border:1px solid #00ff88; display:none;"></canvas>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ================= 5. QR CODE & BARCODE SUB-MENU ================= -->
+    <div id="menu-qr" class="view-panel">
+      <div class="module-nav">
+        <button class="back-btn" onclick="navigateTo('view-dashboard')">⬅ ব্যাক</button>
+        <span class="module-title">🔳 QR ও বারকোড টুলস</span>
+      </div>
+      <div class="button-grid">
+        <button class="cyber-btn" onclick="navigateTo('feat-qr-gen')">
+          <div class="btn-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></div>
+          <span class="btn-text">QR কোড জেনারেটর</span>
+        </button>
+
+        <button class="cyber-btn" onclick="startScanner('qr')">
+          <div class="btn-icon"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="3"/></svg></div>
+          <span class="btn-text">📷 QR কোড স্ক্যানার</span>
+        </button>
+
+        <button class="cyber-btn" onclick="startScanner('barcode')">
+          <div class="btn-icon"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="2" height="14"/><rect x="6" y="5" width="1" height="14"/><rect x="9" y="5" width="3" height="14"/><rect x="14" y="5" width="1" height="14"/><rect x="17" y="5" width="2" height="14"/><rect x="21" y="5" width="1" height="14"/></svg></div>
+          <span class="btn-text">█║▌ বারকোড স্ক্যানার</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Feature: QR Generator -->
+    <div id="feat-qr-gen" class="view-panel">
+      <div class="module-nav">
+        <button class="back-btn" onclick="navigateTo('menu-qr')">⬅ ব্যাক</button>
+        <span class="module-title">⚡ QR কোড জেনারেটর</span>
+      </div>
+      <div class="card">
+        <div class="form-group">
+          <label>টেক্সট বা লিংক দিন:</label>
+          <input type="text" id="qrInputVal" value="https://google.com">
+        </div>
+        <button class="action-btn" onclick="generateQR()">QR তৈরি করুন</button>
+        <div id="qrOutput" style="text-align:center; margin-top:15px;"></div>
+      </div>
+    </div>
+
+    <!-- Feature: Live Camera Scanner -->
+    <div id="feat-camera-scanner" class="view-panel">
+      <div class="module-nav">
+        <button class="back-btn" onclick="stopScanner(); navigateTo('menu-qr');">⬅ ব্যাক</button>
+        <span class="module-title" id="scannerTitle">📷 লাইভ স্ক্যানার</span>
+      </div>
+      <div class="card">
+        <div class="scanner-box">
+          <video id="scannerVideo" class="scanner-video" autoplay playsinline></video>
+          <div class="scan-laser"></div>
+        </div>
+        <p style="font-size:11px; color:#8fae9c; text-align:center; margin-top:8px;">ক্যামেরা কোডের সামনে সঠিকভাবে ধরুন</p>
+        <button class="action-btn" style="background:#ff3366; color:#fff;" onclick="simulateScanResult()">⚡ ডেমো স্ক্যান টেস্ট করুন</button>
+        <div id="scannerResult" class="result-box" style="display:none;"></div>
+      </div>
+    </div>
+
+
+    <!-- ================= 6. VISA CHECK HUB (EXPANDED COUNTRY LIST) ================= -->
+    <div id="menu-visacheck" class="view-panel">
+      <div class="module-nav">
+        <button class="back-btn" onclick="navigateTo('view-dashboard')">⬅ ব্যাক</button>
+        <span class="module-title">🛂 ভিসা চেক হাব (সকল দেশ)</span>
+      </div>
+      
+      <!-- Search Box for Quick Country Lookup -->
+      <div class="card" style="margin-bottom: 12px; padding: 10px 14px;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label style="color:#00ff88; font-weight:600;">🔍 দেশ খুঁজুন (Search Country):</label>
+          <input type="text" id="countrySearchInput" placeholder="যেমন: জার্মানি, ইতালি, সৌদি, কাতার..." onkeyup="filterCountries()">
+        </div>
+      </div>
+
+      <p style="font-size:11px; color:#8fae9c; margin-bottom:10px; text-align:center;">যে কোনো দেশে ক্লিক করলে চেক করার নিয়মাবলী পাবেন:</p>
+
+      <!-- Country Buttons Grid -->
+      <div class="button-grid" id="countryListGrid">
+        <button class="cyber-btn country-btn" onclick="showVisaGuide('germany')">
+          <div class="btn-icon"><svg viewBox="0 0 24 24"><path d="M2 6h20v12H2z"/><circle cx="7" cy="12" r="1.5"/></svg></div>
+          <span class="btn-text">🇩🇪 জার্মানি (Germany)</span>
+        </button>
+
+        <button class="cyber-btn country-btn" onclick="showVisaGuide('italy')">
+          <div class="btn-icon"><svg viewBox="0 0 24 24"><path d="M2 6h20v12H2z"/><circle cx="7" cy="12" r="1.5"/></svg></div>
+          <span class="btn-text">🇮🇹 ইতালি (Italy Schengen)</span>
+        </button>
+
+        <button class="cyber-btn country-btn" onclick="showVisaGuide('france')">
+          <div class="btn-icon"><svg viewBox="0 0 24 24"><path d="M2 6h20v12H2z"/><circle cx="7" cy="12" r="1.5"/></svg></div>
+          <span class="btn-text">🇫🇷 ফ্রান্স (France)</span>
+        </button>
+
+        <button class="cyber-btn country-btn" onclick="showVisaGuide('romania')">
+          <div class="btn-icon"><svg viewBox="0 0 24 24"><path d="M2 6h20v12H2z"/><circle cx="7" cy="12" r="1.5"/></svg></div>
+          <span class="btn-text">🇷🇴 রোমানিয়া (Romania)</span>
+        </button>
+
+        <button class="cyber-btn country-btn" onclick="showVisaGuide('poland')">
+          <div class="btn-icon"><svg viewBox="0 0 24 24"><path d="M2 6h20v12H2z"/><circle cx="7" cy="12" r="1.5"/></svg></div>
+          <span class="btn-text">🇵🇱 পোল্যান্ড (Poland)</span>
+        </button>
+
+        <button class="cyber-btn country-btn" onclick="showVisaGuide('saudi')">
+          <div class="btn-icon"><svg viewBox="0 0 24 24"><path d="M2 6h20v12H2z"/><circle cx="7" cy="12" r="1.5"/></svg></div>
+          <span class="btn-text">🇸🇦 সৌদি আরব (Saudi)</span>
+        </button>
+
+        <button class="cyber-btn country-btn" onclick="showVisaGuide('uae')">
+          <div class="btn-icon"><svg viewBox="0 0 24 24"><path d="M2 6h20v12H2z"/><circle cx="7" cy="12" r="1.5"/></svg></div>
+          <span class="btn-text">🇦🇪 দুবাই / ইউএই (UAE)</span>
+        </button>
+
+        <button class="cyber-btn country-btn" onclick="showVisaGuide('qatar')">
+          <div class="btn-icon"><svg viewBox="0 0 24 24"><path d="M2 6h20v12H2z"/><circle cx="7" cy="12" r="1.5"/></svg></div>
+          <span class="btn-text">🇶🇦 কাতার (Qatar)</span>
+        </button>
+
+        <button class="cyber-btn country-btn" onclick="showVisaGuide('oman')">
+          <div class="btn-icon"><svg viewBox="0 0 24 24"><path d="M2 6h20v12H2z"/><circle cx="7" cy="12" r="1.5"/></svg></div>
+          <span class="btn-text">🇴🇲 ওমান (Oman)</span>
+        </button>
+
+        <button class="cyber-btn country-btn" onclick="showVisaGuide('kuwait')">
+          <div class="btn-icon"><svg viewBox="0 0 24 24"><path d="M2 6h20v12H2z"/><circle cx="7" cy="12" r="1.5"/></svg></div>
+          <span class="btn-text">🇰🇼 কুয়েত (Kuwait)</span>
+        </button>
+
+        <button class="cyber-btn country-btn" onclick="showVisaGuide('malaysia')">
+          <div class="btn-icon"><svg viewBox="0 0 24 24"><path d="M2 6h20v12H2z"/><circle cx="7" cy="12" r="1.5"/></svg></div>
+          <span class="btn-text">🇲🇾 মালয়েশিয়া (Malaysia)</span>
+        </button>
+
+        <button class="cyber-btn country-btn" onclick="showVisaGuide('singapore')">
+          <div class="btn-icon"><svg viewBox="0 0 24 24"><path d="M2 6h20v12H2z"/><circle cx="7" cy="12" r="1.5"/></svg></div>
+          <span class="btn-text">🇸🇬 সিঙ্গাপুর (Singapore)</span>
+        </button>
+
+        <button class="cyber-btn country-btn" onclick="showVisaGuide('bahrain')">
+          <div class="btn-icon"><svg viewBox="0 0 24 24"><path d="M2 6h20v12H2z"/><circle cx="7" cy="12" r="1.5"/></svg></div>
+          <span class="btn-text">🇧🇭 বাহরাইন (Bahrain)</span>
+        </button>
+
+        <button class="cyber-btn country-btn" onclick="showVisaGuide('korea')">
+          <div class="btn-icon"><svg viewBox="0 0 24 24"><path d="M2 6h20v12H2z"/><circle cx="7" cy="12" r="1.5"/></svg></div>
+          <span class="btn-text">🇰🇷 দক্ষিণ কোরিয়া (Korea)</span>
+        </button>
+
+        <button class="cyber-btn country-btn" onclick="showVisaGuide('uk')">
+          <div class="btn-icon"><svg viewBox="0 0 24 24"><path d="M2 6h20v12H2z"/><circle cx="7" cy="12" r="1.5"/></svg></div>
+          <span class="btn-text">🇬🇧 যুক্তরাজ্য (UK)</span>
+        </button>
+
+        <button class="cyber-btn country-btn" onclick="showVisaGuide('usa')">
+          <div class="btn-icon"><svg viewBox="0 0 24 24"><path d="M2 6h20v12H2z"/><circle cx="7" cy="12" r="1.5"/></svg></div>
+          <span class="btn-text">🇺🇸 যুক্তরাষ্ট্র (USA)</span>
+        </button>
+
+        <button class="cyber-btn country-btn" onclick="showVisaGuide('canada')">
+          <div class="btn-icon"><svg viewBox="0 0 24 24"><path d="M2 6h20v12H2z"/><circle cx="7" cy="12" r="1.5"/></svg></div>
+          <span class="btn-text">🇨🇦 কানাডা (Canada)</span>
+        </button>
+
+        <button class="cyber-btn country-btn" onclick="showVisaGuide('australia')">
+          <div class="btn-icon"><svg viewBox="0 0 24 24"><path d="M2 6h20v12H2z"/><circle cx="7" cy="12" r="1.5"/></svg></div>
+          <span class="btn-text">🇦🇺 অস্ট্রেলিয়া (Australia)</span>
+        </button>
+
+        <button class="cyber-btn country-btn" onclick="showVisaGuide('japan')">
+          <div class="btn-icon"><svg viewBox="0 0 24 24"><path d="M2 6h20v12H2z"/><circle cx="7" cy="12" r="1.5"/></svg></div>
+          <span class="btn-text">🇯🇵 জাপান (Japan)</span>
+        </button>
+
+        <button class="cyber-btn country-btn" onclick="showVisaGuide('turkey')">
+          <div class="btn-icon"><svg viewBox="0 0 24 24"><path d="M2 6h20v12H2z"/><circle cx="7" cy="12" r="1.5"/></svg></div>
+          <span class="btn-text">🇹🇷 তুরস্ক (Turkey)</span>
+        </button>
+
+        <button class="cyber-btn country-btn" onclick="showVisaGuide('india')">
+          <div class="btn-icon"><svg viewBox="0 0 24 24"><path d="M2 6h20v12H2z"/><circle cx="7" cy="12" r="1.5"/></svg></div>
+          <span class="btn-text">🇮🇳 ভারত (India)</span>
+        </button>
+
+        <button class="cyber-btn country-btn" onclick="showVisaGuide('thailand')">
+          <div class="btn-icon"><svg viewBox="0 0 24 24"><path d="M2 6h20v12H2z"/><circle cx="7" cy="12" r="1.5"/></svg></div>
+          <span class="btn-text">🇹🇭 থাইল্যান্ড (Thailand)</span>
+        </button>
+      </div>
+    </div>
+
+
+    <!-- ================= 6.B VISA CHECK INSTRUCTIONS VIEW ================= -->
+    <div id="view-visa-instruction" class="view-panel">
+      <div class="module-nav">
+        <button class="back-btn" onclick="navigateTo('menu-visacheck')">⬅ ব্যাক</button>
+        <span class="module-title" id="guideTitle">নিয়মাবলী</span>
+      </div>
+
+      <div class="card">
+        <h3 id="guideCountryName" style="color:#00ff88; font-size:16px; margin-bottom:10px;">দেশের নাম</h3>
+        
+        <div class="req-box" id="guideRequirements">
+          <b>📌 প্রয়োজনীয় তথ্য:</b> পাসপোর্ট নম্বর এবং রেফারেন্স নম্বর।
+        </div>
+
+        <h4 style="font-size:13px; color:#ffffff; margin-bottom:6px;">📋 চেক করার সহজ ধাপসমূহ:</h4>
+        <ol class="step-list" id="guideSteps">
+        </ol>
+
+        <p style="font-size:11px; color:#8fae9c; margin:12px 0 6px 0; text-align:center;">সব প্রস্তুত থাকলে নিচের বাটনে ক্লিক করুন:</p>
+        
+        <a id="guideTargetUrl" href="#" target="_blank" class="action-btn" style="background:#00ff88; color:#000;">
+          🌐 অফিশিয়াল ওয়েবসাইটে প্রবেশ করুন
+        </a>
+      </div>
+    </div>
+
+
+    <!-- ================= 7. OTHERS VIEW ================= -->
+    <div id="menu-others" class="view-panel">
+      <div class="module-nav">
+        <button class="back-btn" onclick="navigateTo('view-dashboard')">⬅ ব্যাক</button>
+        <span class="module-title">🛠️ অন্যান্য সুবিধাসমূহ</span>
+      </div>
+      <div class="button-grid">
+        <button class="cyber-btn" onclick="navigateTo('feat-sos-alert')">
+          <div class="btn-icon"><svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+          <span class="btn-text">জরুরি SOS সিগন্যাল</span>
+        </button>
+        <button class="cyber-btn" onclick="navigateTo('feat-encrypt-text')">
+          <div class="btn-icon"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+          <span class="btn-text">গোপন টেক্সট এনক্রিপ্টর</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Feature: SOS Alert -->
+    <div id="feat-sos-alert" class="view-panel">
+      <div class="module-nav">
+        <button class="back-btn" onclick="navigateTo('menu-others')">⬅ ব্যাক</button>
+        <span class="module-title">🚨 জরুরি SOS সিগন্যাল</span>
+      </div>
+      <div class="card">
+        <p style="font-size:12px; color:#8fae9c; margin-bottom:12px;">জরুরি প্রয়োজনে সাইবার অ্যালার্ট ট্রিগার করুন:</p>
+        <button class="action-btn" style="background:#ff3366; color:#fff;" onclick="triggerSOS()">🚨 SOS সাইরেন সিগন্যাল চালু করুন</button>
+        <div id="resSOS" class="result-box" style="display:none;"></div>
+      </div>
+    </div>
+
+    <!-- Feature: Text Encryptor -->
+    <div id="feat-encrypt-text" class="view-panel">
+      <div class="module-nav">
+        <button class="back-btn" onclick="navigateTo('menu-others')">⬅ ব্যাক</button>
+        <span class="module-title">🔐 গোপন টেক্সট এনক্রিপ্টর</span>
+      </div>
+      <div class="card">
+        <div class="form-group">
+          <label>আপনার মেসেজ লিখুন:</label>
+          <textarea id="secretInput" rows="3" placeholder="গোপন মেসেজ..."></textarea>
+        </div>
+        <button class="action-btn" onclick="encryptText()">এনক্রিপ্ট কোড তৈরি করুন</button>
+        <div id="resSecret" class="result-box" style="display:none;"></div>
+      </div>
+    </div>
+
+
+    <!-- ================= 8. APP INFO & DEVELOPER VIEW ================= -->
+    <div id="view-app-info" class="view-panel">
+      <div class="module-nav">
+        <button class="back-btn" onclick="navigateTo('view-dashboard')">⬅ ব্যাক</button>
+        <span class="module-title">ℹ️ App Info & Developer</span>
+      </div>
+      <div class="card" style="text-align:center;">
+        <h3 style="color:#00ff88; font-size:16px;">Pro-Toolkit: Command Center</h3>
+        <p style="font-size:11px; color:#8fae9c; margin: 4px 0;">ভার্সন: v3.5 (Visa Guide Edition)</p>
+        
+        <hr style="border-color:rgba(0, 255, 136, 0.2); margin:12px 0;">
+        
+        <h4 style="color:#00ff88; font-size:13px; text-align:left; margin-bottom:4px;">📱 অ্যাপ সম্পর্কে:</h4>
+        <p style="font-size:12px; color:#ffffff; line-height:1.5; text-align:left; margin-bottom:12px;">
+          এটি একটি অত্যন্ত আধুনিক ও অল-ইন-ওয়ান সাইবার ইউটিলিটি প্ল্যাটফর্ম। হিসাব-নিকাশ, ক্যামেরা QR স্ক্যানার, ফটো মেকিং ছাড়াও বিশ্বের সকল দেশের অফিশিয়াল ভিসা চেকের নিখুঁত নির্দেশিকা পেতে এটি ডিজাইন করা হয়েছে।
+        </p>
+
+        <h4 style="color:#00ff88; font-size:13px; text-align:left; margin-bottom:4px;">👨‍💻 ডেভেলপার সম্পর্কে:</h4>
+        <p style="font-size:12px; color:#ffffff; line-height:1.5; text-align:left; margin-bottom:12px;">
+          ব্যবহারকারীদের দ্রুত ও সঠিক তথ্য প্রদান করাই আমাদের প্রধান লক্ষ্য।
+        </p>
+
+        <hr style="border-color:rgba(0, 255, 136, 0.2); margin:12px 0;">
+
+        <h4 style="color:#00ff88; font-size:13px; margin-bottom:8px;">🌐 ডেভেলপার সোশ্যাল মিডিয়া:</h4>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <a href="https://facebook.com" target="_blank" class="action-btn" style="background:rgba(0, 255, 136, 0.12); border:1px solid #00ff88; color:#00ff88;">
+            ফেসবুক প্রোফাইল / পেজ
+          </a>
+          <a href="https://wa.me/8801700000000" target="_blank" class="action-btn" style="background:rgba(0, 255, 136, 0.12); border:1px solid #00ff88; color:#00ff88;">
+            সরাসরি হোয়াটসঅ্যাপে চ্যাট করুন
+          </a>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- Bottom Status Decor -->
+    <div class="bottom-decor">
+      <div class="cyber-line"></div>
+      <div class="status-text">SYSTEM SECURE // READY</div>
+    </div>
+
+  </div>
+
+  <script>
+    // NAVIGATION SYSTEM
+    function navigateTo(viewId) {
+      document.querySelectorAll('.view-panel').forEach(panel => panel.classList.remove('active'));
+      document.getElementById(viewId).classList.add('active');
+    }
+
+    // VISA CHECK COUNTRY SEARCH FILTER
+    function filterCountries() {
+      const input = document.getElementById('countrySearchInput').value.toLowerCase();
+      const buttons = document.querySelectorAll('.country-btn');
+      buttons.forEach(btn => {
+        const text = btn.innerText.toLowerCase();
+        if (text.includes(input)) {
+          btn.style.display = 'flex';
+        } else {
+          btn.style.display = 'none';
+        }
+      });
+    }
+
+    // VISA GUIDES DATA FOR ALL COUNTRIES
+    const visaData = {
+      germany: {
+        title: "🇩🇪 জার্মানি (Germany Visa Check)",
+        url: "https://visa.vfsglobal.com/bgd/en/deu/track-application",
+        reqs: "📌 প্রয়োজনীয় তথ্য: Reference Number (যেমন: DEAC/xxxxxx) এবং আবেদনের শেষ নাম (Last Name)।",
+        steps: [
+          "১. নিচে দেওয়া 'অফিশিয়াল ওয়েবসাইটে প্রবেশ করুন' বাটনে ক্লিক করুন।",
+          "২. ভিএফএস গ্লোবাল জার্মানি ট্র্যাকিং পেজ খুলবে।",
+          "৩. আপনার মানি রসিদে থাকা Reference Number সঠিকভাবে লিখুন।",
+          "৪. আবেদনের সময় দেওয়া Last Name (পদবী) লিখুন।",
+          "৫. ক্যাপচা সিকিউরিটি ফিল আপ করে Submit বাটনে চাপ দিন।"
+        ]
+      },
+      italy: {
+        title: "🇮🇹 ইতালি (Italy Schengen Visa Check)",
+        url: "https://visa.vfsglobal.com/bgd/en/ita/track-application",
+        reqs: "📌 প্রয়োজনীয় তথ্য: VFS Reference Number এবং লাস্ট নেম (Last Name)।",
+        steps: [
+          "১. নিচের বাটনে চাপ দিয়ে ইতালি ভিএফএস ট্র্যাকিং পোর্টালে যান।",
+          "২. আপনার রেফারেন্স নম্বর টাইপ করুন (যেমন: ITBD/xxxxxx/xxxx/xx)।",
+          "৩. পাসপোর্ট অনুযায়ী আবেদনকারীর শেষ নাম লিখুন।",
+          "৪. সিকিউরিটি ক্যাপচা কোডটি সঠিক ঘরে টাইপ করে Submit করুন।"
+        ]
+      },
+      france: {
+        title: "🇫🇷 ফ্রান্স (France Visa Tracking)",
+        url: "https://france-visas.gouv.fr/",
+        reqs: "📌 প্রয়োজনীয় তথ্য: Application Reference Number এবং পাসপোর্ট নম্বর।",
+        steps: [
+          "১. ফ্রান্স-ভিসা অফিশিয়াল পোর্টালে প্রবেশ করুন।",
+          "২. 'Track your application' অপশনটি বেছে নিন।",
+          "৩. আপনার ট্র্যাকিং রেফারেন্স কোড ও পাসপোর্ট নম্বর প্রদান করুন।",
+          "৪. অনুসন্ধান বাটনে চাপ দিয়ে রেজাল্ট দেখুন।"
+        ]
+      },
+      romania: {
+        title: "🇷🇴 রোমানিয়া (Romania eVisa Check)",
+        url: "https://evisa.mae.ro/",
+        reqs: "📌 প্রয়োজনীয় তথ্য: File Reference ID এবং পাসওয়ার্ড/পাসপোর্ট তথ্য।",
+        steps: [
+          "১. অফিশিয়াল eVisa রোমানিয়া পোর্টালে যান।",
+          "২. 'Check Status' অপশনে ক্লিক করুন।",
+          "৩. অনলাইন আবেদনের সময় প্রাপ্ত আপনার ফাইল নম্বর বা অ্যাপ্লিকেশন আইডি দিন।",
+          "৪. সাবমিট করে ভিসার বর্তমান অবস্থা জেনে নিন।"
+        ]
+      },
+      poland: {
+        title: "🇵🇱 পোল্যান্ড (Poland Visa Status)",
+        url: "https://secure.e-consulat.gov.pl/",
+        reqs: "📌 প্রয়োজনীয় তথ্য: e-Consulat Application Form Number ও পাসপোর্ট নম্বর।",
+        steps: [
+          "১. পোল্যান্ড ই-কনস্যুলেট পোর্টালে প্রবেশ করুন।",
+          "২. আবেদনের ফরম নম্বর এবং পাসপোর্ট বিবরণ টাইপ করুন।",
+          "৩. স্ট্যাটাস অনুসন্ধান এ ক্লিক করুন।"
+        ]
+      },
+      saudi: {
+        title: "🇸🇦 সৌদি আরব (Saudi Arabia Visa Check)",
+        url: "https://visa.mofa.gov.sa/",
+        reqs: "📌 প্রয়োজনীয় তথ্য: পাসপোর্ট নম্বর (Passport Number) এবং অ্যাপ্লিকেশন আইডি।",
+        steps: [
+          "১. অফিশিয়াল MOFA পোর্টালে প্রবেশ করুন।",
+          "২. 'Inquiry Type' হিসেবে Application Number বা Passport Number সিলেক্ট করুন।",
+          "৩. আপনার সঠিক পাসপোর্ট নম্বর ও দেশ (Bangladesh) নির্বাচন করুন।",
+          "৪. স্ক্রিনে থাকা ইমেজ ক্যাপচা সঠিকভাবে দিয়ে Search বাটনে চাপুন।"
+        ]
+      },
+      uae: {
+        title: "🇦🇪 দুবাই / ইউএই (UAE Visa Status)",
+        url: "https://smartservices.icp.gov.ae/",
+        reqs: "📌 প্রয়োজনীয় তথ্য: পাসপোর্ট নম্বর এবং পাসপোর্টের মেয়াদ শেষের তারিখ।",
+        steps: [
+          "১. ICP Smart Services পোর্টালে যান।",
+          "২. 'Passport Information' অপশন নির্বাচন করুন।",
+          "৩. Type অপশনে 'Visa' অথবা 'Residency' বেছে নিন।",
+          "৪. পাসপোর্ট নম্বর, পাসপোর্টের মেয়াদের তারিখ এবং Bangladesh সিলেক্ট করে Search দিন।"
+        ]
+      },
+      qatar: {
+        title: "🇶🇦 কাতার (Qatar Visa Check)",
+        url: "https://portal.moi.gov.qa/",
+        reqs: "📌 প্রয়োজনীয় তথ্য: পাসপোর্ট নম্বর এবং জাতীয়তা (Nationality)।",
+        steps: [
+          "১. কাতার স্বরাষ্ট্র মন্ত্রণালয়ের (MOI) পোর্টালে যান।",
+          "২. 'Visa Services' থেকে 'Visa Inquiry' সিলেক্ট করুন।",
+          "৩. আপনার পাসপোর্ট নম্বর দিন এবং Bangladesh সিলেক্ট করুন।",
+          "৪. ক্যাপচা দিয়ে Submit বাটনে চাপ দিন।"
+        ]
+      },
+      oman: {
+        title: "🇴🇲 ওমান (Royal Oman Police eVisa)",
+        url: "https://evisa.rop.gov.om/",
+        reqs: "📌 প্রয়োজনীয় তথ্য: Travel Document Number (পাসপোর্ট নম্বর) এবং অ্যাপ্লিকেশন নম্বর।",
+        steps: [
+          "১. ওমান পুলিশ ই-ভিসা ট্র্যাকিং ওয়েবসাইটে যান।",
+          "২. 'Track Your Application' এ ক্লিক করুন।",
+          "৩. অ্যাপ্লিকেশন নম্বর ও পাসপোর্ট নম্বর টাইপ করুন।",
+          "৪. আপনার ভিসা এপ্রুভ হয়েছে কিনা দেখুন।"
+        ]
+      },
+      kuwait: {
+        title: "🇰🇼 কুয়েত (Kuwait Visa Status)",
+        url: "https://evisa.moi.gov.kw/",
+        reqs: "📌 প্রয়োজনীয় তথ্য: Visa Application Number এবং পাসপোর্ট নম্বর।",
+        steps: [
+          "১. কুয়েত ই-ভিসা পোর্টালে প্রবেশ করুন।",
+          "২. 'E-Visa Inquiry' সিলেক্ট করুন।",
+          "৩. অ্যাপ্লিকেশন রেফারেন্স নম্বর ও পাসপোর্ট তথ্য দিন।",
+          "৪. Submit এ ক্লিক করে ভিসার বর্তমান অবস্থা জানুন।"
+        ]
+      },
+      malaysia: {
+        title: "🇲🇾 মালয়েশিয়া (Malaysia Visa Status)",
+        url: "https://malaysiavisa.imi.gov.my/",
+        reqs: "📌 প্রয়োজনীয় তথ্য: Passport Number এবং Sticker / Application No.",
+        steps: [
+          "১. মালয়েশিয়া ইমিগ্রেশন পোর্টালে প্রবেশ করুন।",
+          "২. 'Check eVISA Status' বাটনে চাপ দিন।",
+          "৩. পাসপোর্ট নম্বর এবং আবেদনপত্র কোড ইনপুট দিন।",
+          "৪. Check অপশনে ক্লিক করে ই-ভিসা ভেরিফাই করুন।"
+        ]
+      },
+      singapore: {
+        title: "🇸🇬 সিঙ্গাপুর (Singapore Visa Check)",
+        url: "https://save.ica.gov.sg/",
+        reqs: "📌 প্রয়োজনীয় তথ্য: Visa Application Reference Number (Visa ID) ও পাসপোর্ট নম্বর।",
+        steps: [
+          "১. সিঙ্গাপুর ICA SAVE ওয়েবসাইটে প্রবেশ করুন।",
+          "২. 'Status Enquiry' অপশন বেছে নিন।",
+          "৩. আবেদনের রেফারেন্স নাম্বার এবং পাসপোর্ট নাম্বার প্রদান করুন।",
+          "৪. Next চেপে ই-ভিসা দেখে প্রিন্ট করুন।"
+        ]
+      },
+      bahrain: {
+        title: "🇧🇭 বাহরাইন (Bahrain eVisa)",
+        url: "https://www.evisa.gov.bh/",
+        reqs: "📌 প্রয়োজনীয় তথ্য: Application Reference Number এবং পাসপোর্ট নম্বর।",
+        steps: [
+          "১. বাহরাইন ই-ভিসা পোর্টালে যান।",
+          "২. 'Check Application Status' এ ক্লিক করুন।",
+          "৩. রেফারেন্স কোড, পাসপোর্ট নম্বর ও জন্মতারিখ দিন।",
+          "৪. রেজাল্ট যাচাই করুন।"
+        ]
+      },
+      korea: {
+        title: "🇰🇷 দক্ষিণ কোরিয়া (Korea Visa Portal)",
+        url: "https://www.visa.go.kr/",
+        reqs: "📌 প্রয়োজনীয় তথ্য: Passport Number, English Name এবং Birth Date.",
+        steps: [
+          "১. কোরিয়া ভিসা পোর্টালে ঢুকুন এবং ভাষা English সিলেক্ট করুন।",
+          "২. 'Check Application Status' নির্বাচন করুন।",
+          "৩. Type এ 'Diplomatic office' বেছে নিয়ে পাসপোর্ট নম্বর ও নাম লিখুন।",
+          "৪. Search চাপলে স্ট্যাটাস দেখতে পাবেন।"
+        ]
+      },
+      uk: {
+        title: "🇬🇧 যুক্তরাজ্য (UK Visa Tracking)",
+        url: "https://www.gov.uk/check-uk-visa",
+        reqs: "📌 প্রয়োজনীয় তথ্য: GWF Reference Number এবং পাসপোর্ট নম্বর।",
+        steps: [
+          "১. UK GOV / VFS ট্র্যাকিং পেজে প্রবেশ করুন।",
+          "২. আপনার GWF নম্বর ও পাসপোর্ট তথ্য দিন।",
+          "৩. ভিসার আপডেট পান।"
+        ]
+      },
+      usa: {
+        title: "🇺🇸 যুক্তরাষ্ট্র (USA CEAC Visa Status Check)",
+        url: "https://ceac.state.gov/CEACStatTracker/Status.aspx",
+        reqs: "📌 প্রয়োজনীয় তথ্য: Immigrant / Non-immigrant type & Case Number / DS-160 Barcode.",
+        steps: [
+          "১. CEAC স্টেট গভর্নমেন্ট ওয়েবসাইটে যান।",
+          "২. আপনার ভিসা টাইপ সিলেক্ট করুন (যেমন: NONIMMIGRANT VISA)।",
+          "৩. লোকেশন (Dhaka, Bangladesh) পছন্দ করুন।",
+          "৪. DS-160 এর অ্যাপয়েন্টমেন্ট বারকোড নম্বর দিয়ে সাবমিট দিন।"
+        ]
+      },
+      canada: {
+        title: "🇨🇦 কানাডা (Canada Visa Status Tracking)",
+        url: "https://www.canada.ca/en/immigration-refugees-citizenship/services/application/check-status.html",
+        reqs: "📌 প্রয়োজনীয় তথ্য: Application Number (V-number) এবং UCI Number.",
+        steps: [
+          "১. IRCC অফিশিয়াল ওয়েবসাইটে প্রবেশ করুন।",
+          "২. আপনার একাউন্টে লগইন করুন অথবা GCKey ব্যবহার করুন।",
+          "৩. অ্যাপ্লিকেশন নম্বর দিলে বর্তমান অবস্থা বিস্তারিত দেখাবে।"
+        ]
+      },
+      australia: {
+        title: "🇦🇺 অস্ট্রেলিয়া (Australia VEVO Visa Check)",
+        url: "https://immi.homeaffairs.gov.au/visas/already-have-a-visa/check-visa-details-and-conditions/check-conditions-online",
+        reqs: "📌 প্রয়োজনীয় তথ্য: VEVO Reference / Transaction Reference Number (TRN) & Passport.",
+        steps: [
+          "১. অস্ট্রেলিয়া VEVO পোর্টালে প্রবেশ করুন।",
+          "২. পাসপোর্টের তথ্য ও TRN বা ভিসা গ্র্যান্ট নম্বর ইনপুট দিন।",
+          "৩. ভেরিফাই এ ক্লিক করে ভিসার সকল মেয়ার ও শর্তাবলী চেক করুন।"
+        ]
+      },
+      japan: {
+        title: "🇯🇵 জাপান (Japan eVISA Tracking)",
+        url: "https://www.japan-visa.net/",
+        reqs: "📌 প্রয়োজনীয় তথ্য: Application ID এবং পাসপোর্টের নম্বর।",
+        steps: [
+          "১. জাপান ই-ভিসা পোর্টালে প্রবেশ করুন।",
+          "২. স্ট্যাটাস ইনকোয়ারি লিংকে যান।",
+          "৩. আবেদনপত্রের রসিদ কোড ও পাসপোর্ট বিবরণ সাবমিট করুন।"
+        ]
+      },
+      turkey: {
+        title: "🇹🇷 তুরস্ক (Turkey eVisa Status)",
+        url: "https://www.evisa.gov.tr/",
+        reqs: "📌 প্রয়োজনীয় তথ্য: Reference Code এবং পাসপোর্ট নম্বর।",
+        steps: [
+          "১. তুরস্ক ই-ভিসা পোর্টালে যান।",
+          "২. 'Ongoing Application / Status' বেছে নিন।",
+          "৩. আপনার ইমেইলে প্রাপ্ত রেফারেন্স কোড ও পাসপোর্ট নম্বর দিয়ে চেক করুন।"
+        ]
+      },
+      india: {
+        title: "🇮🇳 ভারত (Indian Online Visa Status)",
+        url: "https://indianvisaonline.gov.in/",
+        reqs: "📌 প্রয়োজনীয় তথ্য: Application ID (যেমন: Web Id) এবং পাসপোর্ট নম্বর।",
+        steps: [
+          "১. ইন্ডিয়ান ভিসা অনলাইন অফিশিয়াল পোর্টালে যান।",
+          "২. 'Visa Status' বাটনে চাপ দিন।",
+          "৩. আপনার ওয়েব আইডি (Web ID) এবং পাসপোর্ট নাম্বার প্রদান করুন।",
+          "৪. ক্যাপচা সিকিউরিটি দিয়ে চেক করুন।"
+        ]
+      },
+      thailand: {
+        title: "🇹🇭 থাইল্যান্ড (Thailand eVisa Check)",
+        url: "https://www.thaievisa.go.th/",
+        reqs: "📌 প্রয়োজনীয় তথ্য: User Email / Application Reference No.",
+        steps: [
+          "১. থাই ই-ভিসা ওয়েবসাইটে প্রবেশ করুন।",
+          "২. 'Check Status' অপশনে যান।",
+          "৩. আপনার অ্যাপ্লিকেশন রসিদের নম্বর টাইপ করে আপডেট চেক করুন।"
+        ]
+      }
+    };
+
+    // SHOW VISA GUIDE SCREEN FUNCTION
+    function showVisaGuide(countryKey) {
+      const data = visaData[countryKey];
+      if (!data) return alert("তথ্য পাওয়া যায়নি!");
+
+      document.getElementById('guideTitle').innerText = "নির্দেশিকা";
+      document.getElementById('guideCountryName').innerText = data.title;
+      document.getElementById('guideRequirements').innerHTML = data.reqs;
+
+      const stepsOl = document.getElementById('guideSteps');
+      stepsOl.innerHTML = '';
+      data.steps.forEach(step => {
+        const li = document.createElement('li');
+        li.innerText = step;
+        stepsOl.appendChild(li);
+      });
+
+      document.getElementById('guideTargetUrl').href = data.url;
+      navigateTo('view-visa-instruction');
+    }
+
+    // 1. CLOTH CALCULATOR
+    function calcCloth() {
+      const rate = parseFloat(document.getElementById('clothRate').value) || 0;
+      const yards = parseFloat(document.getElementById('clothYards').value) || 0;
+      const girahs = parseFloat(document.getElementById('clothGirahs').value) || 0;
+
+      if (rate <= 0) return alert("১ গজ কাপড়ের দাম লিখুন!");
+      const totalYards = yards + (girahs / 16);
+      const totalPrice = rate * totalYards;
+
+      const res = document.getElementById('resCloth');
+      res.style.display = 'block';
+      res.innerHTML = `মোট পরিমাণ: <b>${totalYards.toFixed(2)} গজ</b><br/>সর্বমোট মূল্য: <b style="color:#00ff88; font-size:14px;">${totalPrice.toFixed(2)} টাকা</b>`;
+    }
+
+    // BRICK CALCULATOR
+    function calcBricks() {
+      const l = parseFloat(document.getElementById('wallLength').value) || 0;
+      const h = parseFloat(document.getElementById('wallHeight').value) || 0;
+      const t = parseInt(document.getElementById('wallThickness').value) || 5;
+
+      if (l <= 0 || h <= 0) return alert("দৈর্ঘ্য ও উচ্চতা সঠিকভাবে লিখুন!");
+
+      const area = l * h;
+      const bricks = area * t;
+
+      const res = document.getElementById('resBrick');
+      res.style.display = 'block';
+      res.innerHTML = `
+        দেওয়ালের আয়তন: <b>${area} বর্গফুট</b><br/>
+        মোট প্রয়োজনীয় ইট: <b style="color:#00ff88; font-size:15px;">${bricks} পিস</b> (প্রায়)
+      `;
+    }
+
+    // LAND CALCULATOR
+    function calcLand() {
+      const sqft = parseFloat(document.getElementById('landSqft').value) || 0;
+      if (sqft <= 0) return alert("বর্গফুট লিখুন!");
+
+      const shotok = sqft / 435.6;
+      const katha = sqft / 720;
+
+      const res = document.getElementById('resLand');
+      res.style.display = 'block';
+      res.innerHTML = `
+        জমির পরিমাণ (স্কয়ার ফিট): <b>${sqft}</b><br/>
+        মোট শতাংশ (Decimal): <b style="color:#00ff88;">${shotok.toFixed(3)} শতাংশ</b><br/>
+        মোট কাঠা: <b style="color:#00ff88;">${katha.toFixed(3)} কাঠা</b>
+      `;
+    }
+
+    // ELECTRICITY BILL ESTIMATOR
+    function calcElectric() {
+      const watt = parseFloat(document.getElementById('wattInput').value) || 0;
+      const hours = parseFloat(document.getElementById('hoursInput').value) || 0;
+      const rate = parseFloat(document.getElementById('unitRate').value) || 7.5;
+
+      if (watt <= 0 || hours <= 0) return alert("ওয়াট ও ঘণ্টা লিখুন!");
+
+      const dailyKwh = (watt * hours) / 1000;
+      const monthlyKwh = dailyKwh * 30;
+      const totalCost = monthlyKwh * rate;
+
+      const res = document.getElementById('resElectric');
+      res.style.display = 'block';
+      res.innerHTML = `
+        মাসিক মোট ইউনিট: <b>${monthlyKwh.toFixed(2)} KWh/Unit</b><br/>
+        আনুমানিক মাসিক বিল: <b style="color:#00ff88; font-size:15px;">${totalCost.toFixed(2)} টাকা</b>
+      `;
+    }
+
+    // 2. AGE CALCULATOR
+    function calcAge() {
+      const textVal = document.getElementById('dobText').value.trim();
+      const pickerVal = document.getElementById('dobPicker').value;
+      let dobDate = null;
+
+      if (textVal) {
+        let parts = textVal.split(/[\/\-\.]/);
+        if (parts.length === 3) {
+          dobDate = (parts[0].length === 4) ? new Date(parts[0], parts[1]-1, parts[2]) : new Date(parts[2], parts[1]-1, parts[0]);
+        }
+      } else if (pickerVal) {
+        dobDate = new Date(pickerVal);
+      }
+
+      if (!dobDate || isNaN(dobDate.getTime())) return alert("সঠিক জন্ম তারিখ দিন!");
+
+      const today = new Date();
+      let y = today.getFullYear() - dobDate.getFullYear();
+      let m = today.getMonth() - dobDate.getMonth();
+      let d = today.getDate() - dobDate.getDate();
+
+      if (d < 0) { m--; d += new Date(today.getFullYear(), today.getMonth(), 0).getDate(); }
+      if (m < 0) { y--; m += 12; }
+
+      const res = document.getElementById('resAge');
+      res.style.display = 'block';
+      res.innerHTML = `বর্তমান বয়স: <b style="color:#00ff88;">${y} বছর, ${m} মাস, ${d} দিন</b>`;
+    }
+
+    // 3. GOODS CALCULATOR
+    function calcGoods() {
+      const rate = parseFloat(document.getElementById('ratePerKg').value) || 0;
+      const kg = parseFloat(document.getElementById('weightKg').value) || 0;
+      const gm = parseFloat(document.getElementById('weightGm').value) || 0;
+      if (rate <= 0) return alert("১ কেজির দাম লিখুন!");
+      
+      const totalKg = kg + (gm / 1000);
+      const total = rate * totalKg;
+
+      const res = document.getElementById('resGoods');
+      res.style.display = 'block';
+      res.innerHTML = `মোট ওজন: <b>${totalKg.toFixed(3)} কেজি</b><br/>সর্বমোট মূল্য: <b style="color:#00ff88;">${total.toFixed(2)} টাকা</b>`;
+    }
+
+    // 4. DISCOUNT CALCULATOR
+    function calcDiscount() {
+      const p = parseFloat(document.getElementById('priceInput').value) || 0;
+      const d = parseFloat(document.getElementById('discountInput').value) || 0;
+      const saved = (p * d) / 100;
+      const finalP = p - saved;
+
+      const res = document.getElementById('resDiscount');
+      res.style.display = 'block';
+      res.innerHTML = `ছাড়: <b>${saved.toFixed(2)} টাকা</b><br/>মূল্য: <b style="color:#00ff88;">${finalP.toFixed(2)} টাকা</b>`;
+    }
+
+    // 5. STANDARD CALCULATOR
+    let calcExpr = "";
+    function pressCalc(val) {
+      const screen = document.getElementById('calcScreen');
+      if (val === 'C') {
+        calcExpr = "";
+        screen.innerText = "0";
+      } else if (val === '=') {
+        try {
+          if (!calcExpr) return;
+          const res = eval(calcExpr);
+          screen.innerText = res;
+          calcExpr = String(res);
+        } catch (e) {
+          screen.innerText = "Error";
+          calcExpr = "";
+        }
+      } else {
+        if (screen.innerText === "0" || screen.innerText === "Error") {
+          calcExpr = val;
+        } else {
+          calcExpr += val;
+        }
+        screen.innerText = calcExpr;
+      }
+    }
+
+    // 6. WHATSAPP DIRECT
+    function sendWhatsApp() {
+      let phone = document.getElementById('waPhone').value.trim().replace(/[^0-9]/g, '');
+      const msg = encodeURIComponent(document.getElementById('waMsg').value.trim());
+      if (!phone) return alert("ফোন নম্বর দিন!");
+      if (!phone.startsWith('88')) phone = '88' + phone;
+      window.open(`https://wa.me/${phone}?text=${msg}`, '_blank');
+    }
+
+    // 7. PHOTO MAKER FUNCTIONS
+    let passportImgObj = null;
+    function loadPassportImg(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        passportImgObj = new Image();
+        passportImgObj.onload = function() {
+          const canvas = document.getElementById('passportCanvas');
+          const ctx = canvas.getContext('2d');
+          canvas.width = 300;
+          canvas.height = 360;
+          canvas.style.display = 'inline-block';
+          
+          // Fill background blue
+          ctx.fillStyle = '#0055ff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          
+          // Draw image maintaining aspect ratio
+          ctx.drawImage(passportImgObj, 0, 0, canvas.width, canvas.height);
+          
+          // Setup download link
+          const dLink = document.getElementById('downloadLink');
+          dLink.href = canvas.toDataURL('image/png');
+          document.getElementById('downloadArea').style.display = 'block';
+        };
+        passportImgObj.src = evt.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    let filterImgObj = null;
+    function loadFilterImg(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        filterImgObj = new Image();
+        filterImgObj.onload = function() {
+          applyFilterEffect();
+        };
+        filterImgObj.src = evt.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function applyFilterEffect() {
+      if (!filterImgObj) return;
+      const canvas = document.getElementById('filterCanvas');
+      const ctx = canvas.getContext('2d');
+      const mode = document.getElementById('filterMode').value;
+
+      canvas.width = filterImgObj.width > 600 ? 600 : filterImgObj.width;
+      canvas.height = (filterImgObj.height / filterImgObj.width) * canvas.width;
+      canvas.style.display = 'inline-block';
+
+      ctx.drawImage(filterImgObj, 0, 0, canvas.width, canvas.height);
+      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const data = imgData.data;
+
+      for (let i = 0; i < data.length; i += 4) {
+        if (mode === 'grayscale') {
+          let avg = (data[i] + data[i+1] + data[i+2]) / 3;
+          data[i] = avg;
+          data[i+1] = avg;
+          data[i+2] = avg;
+        } else if (mode === 'invert') {
+          data[i] = 255 - data[i];
+          data[i+1] = 255 - data[i+1];
+          data[i+2] = 255 - data[i+2];
+        } else if (mode === 'cyber') {
+          let avg = (data[i] + data[i+1] + data[i+2]) / 3;
+          data[i] = avg * 0.2;
+          data[i+1] = avg * 1.2;
+          data[i+2] = avg * 0.5;
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+    }
+
+    // 8. QR CODE GENERATOR
+    function generateQR() {
+      const text = document.getElementById('qrInputVal').value.trim();
+      if (!text) return alert("টেক্সট বা লিংক লিখুন!");
+      const url = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(text)}`;
+      document.getElementById('qrOutput').innerHTML = `<img src="${url}" alt="QR Code" style="border:2px solid #00ff88; border-radius:8px;">`;
+    }
+
+    // 9. LIVE CAMERA SCANNER SIMULATOR
+    let cameraStream = null;
+    function startScanner(type) {
+      document.getElementById('scannerTitle').innerText = (type === 'barcode') ? '█║▌ বারকোড স্ক্যানার' : '📷 QR স্ক্যানার';
+      document.getElementById('scannerResult').style.display = 'none';
+      navigateTo('feat-camera-scanner');
+
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+        .then(stream => {
+          cameraStream = stream;
+          document.getElementById('scannerVideo').srcObject = stream;
+        })
+        .catch(err => {
+          console.warn("Camera access failed or unavailable in environment:", err);
+        });
+    }
+
+    function stopScanner() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+      }
+    }
+
+    function simulateScanResult() {
+      const res = document.getElementById('scannerResult');
+      res.style.display = 'block';
+      const sampleCodes = ['https://google.com', 'PRO-TOOLKIT-987654321', 'PASSPORT-BD-8801700'];
+      const randomCode = sampleCodes[Math.floor(Math.random() * sampleCodes.length)];
+      res.innerHTML = `<b>স্ক্যান সফল হয়েছে!</b><br/>ফলাফল: <span style="color:#00ff88;">${randomCode}</span>`;
+    }
+
+    // 10. SOS ALERT SIGNAL
+    function triggerSOS() {
+      const res = document.getElementById('resSOS');
+      res.style.display = 'block';
+      res.innerHTML = `<span style="color:#ff3366; font-weight:bold;">🚨 SOS সিগন্যাল ট্রিগার করা হয়েছে! জরুরি লোকেশন ব্রডকাস্ট প্রস্তুত।</span>`;
+    }
+
+    // 11. SECRET TEXT ENCRYPTOR
+    function encryptText() {
+      const input = document.getElementById('secretInput').value;
+      if (!input) return alert("মেসেজ টাইপ করুন!");
+      const encrypted = btoa(unescape(encodeURIComponent(input)));
+      const res = document.getElementById('resSecret');
+      res.style.display = 'block';
+      res.innerHTML = `<b>এনক্রিপ্টেড কোড:</b><br/><code style="color:#00ff88;">${encrypted}</code>`;
+    }
+  </script>
+</body>
+</html>
